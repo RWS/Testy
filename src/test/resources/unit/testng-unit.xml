@@ -88,6 +88,7 @@
             <class name="com.sdl.unit.web.table.TableTest"/>
 
             <class name="com.sdl.unit.web.WebLocatorTest"/>
+            <class name="com.sdl.unit.web.WebDriverModifierKeyTest"/>
             <class name="com.sdl.unit.web.WebLocatorCssTest"/>
             <class name="com.sdl.unit.web.SetFinalXPathTest"/>
             <class name="com.sdl.unit.web.SetElPathSuffixTest"/>

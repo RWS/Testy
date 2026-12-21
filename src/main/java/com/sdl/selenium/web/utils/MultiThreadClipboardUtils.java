@@ -2,7 +2,6 @@ package com.sdl.selenium.web.utils;
 
 import com.sdl.selenium.utils.config.WebDriverConfig;
 import com.sdl.selenium.web.WebLocator;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
 import java.awt.*;
@@ -41,7 +40,7 @@ public class MultiThreadClipboardUtils {
     /***
      * Waits until the system clipboard is not being used by another WebDriver instance,
      * then populates the system clipboard with the value previously stored for the current WebDriver instance
-     * and finally sends the CTRL + v command to the specified locator
+     * and finally sends the platform-specific paste shortcut to the specified locator
      * <p>
      * {@link #copyString(String) copyString} method should have been called before
      *
@@ -59,7 +58,7 @@ public class MultiThreadClipboardUtils {
                     }
                 });
         try {
-            locator.sendKeys(Keys.CONTROL, "v");
+            locator.sendKeys(WebDriverConfig.getModifierKey(WebDriverConfig.getDriver()), "v");
         } catch (Throwable throwable) {
             // Making sure clipboard would not unexpectedly remain locked
             unlockClipboard();

@@ -11,7 +11,9 @@ import com.sdl.selenium.web.utils.Retry;
 import com.sdl.selenium.web.utils.Utils;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.apache.commons.lang3.SystemUtils;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchWindowException;
+import org.openqa.selenium.Platform;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.devtools.DevTools;
@@ -47,12 +49,31 @@ public class WebDriverConfig {
     private static String downloadPath;
     private static boolean recordNetworkTraffic;
     private static DevTools chromeDevTools;
+    private static WebDriver modifierKeyDriver;
+    private static Keys modifierKey;
 
     /**
      * @return last created driver (current one)
      */
     public static WebDriver getDriver() {
         return driver;
+    }
+
+    /**
+     * Returns the keyboard shortcut modifier for the driver's browser platform.
+     * When that platform is unavailable, the local operating system is used.
+     */
+    public static synchronized Keys getModifierKey(WebDriver driver) {
+        Objects.requireNonNull(driver, "driver");
+        if (driver != modifierKeyDriver) {
+            Platform platform = driver instanceof RemoteWebDriver
+                    ? ((RemoteWebDriver) driver).getCapabilities().getPlatformName() : null;
+            modifierKey = platform != null && !platform.equals(Platform.ANY)
+                    ? (platform.is(Platform.MAC) ? Keys.COMMAND : Keys.CONTROL)
+                    : (SystemUtils.IS_OS_MAC ? Keys.COMMAND : Keys.CONTROL);
+            modifierKeyDriver = driver;
+        }
+        return modifierKey;
     }
 
     public static DevTools getChromeDevTools() {
@@ -85,6 +106,7 @@ public class WebDriverConfig {
             log.info("|          Open Selenium Web Driver ");
             log.info("===============================================================\n");
             WebDriverConfig.driver = driver;
+            getModifierKey(driver);
             WebLocator.setDriverExecutor(driver);
             if (driver instanceof InternetExplorerDriver) {
                 isIE = true;

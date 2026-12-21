@@ -3,6 +3,7 @@ package com.sdl.selenium.web;
 import com.google.common.base.Strings;
 import com.sdl.selenium.WebLocatorSuggestions;
 import com.sdl.selenium.WebLocatorUtils;
+import com.sdl.selenium.utils.config.WebDriverConfig;
 import com.sdl.selenium.utils.config.WebLocatorConfig;
 import com.sdl.selenium.web.utils.MultiThreadClipboardUtils;
 import com.sdl.selenium.web.utils.Retry;
@@ -20,9 +21,11 @@ public class WebLocatorDriverExecutor implements WebLocatorExecutor {
 
     private static final Logger log = org.slf4j.LoggerFactory.getLogger(WebLocatorDriverExecutor.class);
     private WebDriver driver;
+    private final Keys modifierKey;
 
     public WebLocatorDriverExecutor(WebDriver driver) {
         this.driver = driver;
+        this.modifierKey = WebDriverConfig.getModifierKey(driver);
     }
 
     @Override
@@ -176,7 +179,7 @@ public class WebLocatorDriverExecutor implements WebLocatorExecutor {
         invalidateCache(el);
         int lengthVal = WebLocatorConfig.getMinCharsToType();
         int length = value.length();
-        el.getWebElement().sendKeys(Keys.CONTROL, "a");
+        el.getWebElement().sendKeys(modifierKey, "a");
         el.getWebElement().sendKeys(Keys.DELETE);
         if (lengthVal == -1 || length <= lengthVal) {
             el.currentElement.sendKeys(value);
