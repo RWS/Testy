@@ -12,11 +12,11 @@ Testy is a Java library for building Selenium WebDriver locators and reusable co
 
 | Purpose | Command / status |
 |---|---|
-| Build and unit tests | `mvn test` was attempted from the repository root; compilation currently fails before tests run. See note below. |
+| Build and unit tests | An earlier `mvn test` attempt failed compilation. On a configured macOS machine, a targeted Maven test invocation with JDK 21 compiled but ran zero tests. See note below. |
 | Lint / format | No formatter or linter configuration or command was found. |
 | Verify | No passing, project-authoritative verification command is established. |
 
-There is no build/test CI pipeline in the repository; the GitHub Actions workflow found is CodeQL only. The local Maven attempt ran on a configured machine and is not evidence that a clean clone builds. Compilation reported unresolved methods including `Options.getFunctions()`, `Options.isExpand()` and `Options.getCollector()` from `Tree`, and `GenerateUtils.getName()` / `getPackageName()`. Resolve those errors before treating the test suite as verified.
+There is no build/test CI pipeline in the repository; the GitHub Actions workflow found is CodeQL only. Local Maven attempts ran on a configured machine and are not evidence that a clean clone builds. An earlier compilation reported unresolved methods including `Options.getFunctions()`, `Options.isExpand()` and `Options.getCollector()` from `Tree`, and `GenerateUtils.getName()` / `getPackageName()`.
 
 ## Layout
 - `src/main/java/com/sdl/selenium/web/` — shared WebDriver locator, control and utility abstractions.
@@ -48,9 +48,10 @@ Infrastructure: Maven Central publishing and Sonatype snapshots; browser drivers
 ## Testing
 - Unit tests live under `src/test/java/com/sdl/unit/`; browser integration tests live under `src/test/java/com/sdl/selenium/`.
 - The Maven Surefire configuration selects `src/test/resources/unit/testng-unit.xml`, which explicitly lists the TestNG unit suite. Add a TestNG unit test to that suite when it should run with the configured Maven tests.
+- On a configured macOS machine with JDK 21, `mvn -Dtest=WebDriverModifierKeyTest test` selected the JUnit Platform provider and reported zero tests; running that class directly with TestNG executed five tests. Check the test count and provider before treating a successful Maven command as validation.
 - JUnit 5 tests and Cucumber features/steps also exist; do not assume every test source is included in the configured TestNG suite.
 - Existing unit test classes commonly end in `Test`; integration classes use names such as `ButtonIntegrationTest`. `GridTest.getPathSelectorCorrectlyFromConstructors` is an example of a TestNG data-provider test.
-- `setup.md` describes functional test execution through IntelliJ. No working CI test command was found, and the local `mvn test` attempt currently fails during compilation.
+- `setup.md` describes functional test execution through IntelliJ. No working CI test command was found.
 
 ## Repository etiquette
 
@@ -59,7 +60,6 @@ This is an RWS-owned public GitHub/Maven project. The repository owner says othe
 ## Gotchas
 - `LICENSE.md`, the README, and GitHub repository metadata identify MIT, but `pom.xml` declares Apache License 2.0. Do not change the license or metadata without RWS owner/legal confirmation; see the actual license files and Maven metadata before making distribution claims.
 - In `src/main/java/com/sdl/selenium/extjs6/form/HtmlEditor.java`, the constructor path with supplied `searchTypes` adds to an `Arrays.asList(...)` list, which is fixed-size and can throw `UnsupportedOperationException`. Check this behavior before reusing that path.
-- The default Maven test attempt does not reach tests: compilation currently reports unresolved accessors in `Tree`/`Options` and `GenerateUtils`.
 
 ## Documentation
 
